@@ -1,7 +1,46 @@
 <?php
 
+use App\Http\Controllers\Admin\DosenController;
+use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Admin\MahasiswaController;
+use App\Http\Controllers\Admin\MataKuliahController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KelasMahasiswaController;
+use App\Http\Controllers\KrsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        Route::resource('mata-kuliah', MataKuliahController::class);
+        Route::resource('dosen', DosenController::class);
+        Route::resource('mahasiswa', MahasiswaController::class);
+        Route::resource('kelas', KelasController::class);
+    });
+
+Route::middleware(['auth', 'role:mahasiswa'])
+    ->prefix('mahasiswa')
+    ->name('mahasiswa.')
+    ->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'mahasiswa'])->name('dashboard');
+        Route::get('/kelas', [KelasMahasiswaController::class, 'index'])->name('kelas.index');
+        Route::post('/kelas/{kelas}/ambil', [KrsController::class, 'store'])->name('kelas.ambil');
+        Route::get('/kelas-saya', [KrsController::class, 'index'])->name('krs.index');
+        Route::post('/kelas/{kelas}/batal', [KrsController::class, 'batal'])->name('kelas.batal');
+    });
