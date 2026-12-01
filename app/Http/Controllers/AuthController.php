@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Mahasiswa;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -29,9 +33,46 @@ class AuthController extends Controller
             return redirect()->route('mahasiswa.dashboard');
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
+        return back()
+            ->with('error', 'Email atau password yang Anda masukkan salah.')
+            ->withInput($request->only('email'));
+    }
+
+    public function register(Request $request)
+    {
+        $data = $request->validate([
+            'nim' => ['required', 'max:15', 'unique:mahasiswa,nim'],
+            'name' => ['required', 'max:100'],
+            'prodi' => ['required', 'max:100'],
+            'angkatan' => ['required', 'digits:4', 'integer'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'password' => ['required', 'min:6'],
+        ]);
+
+        $user = DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'role' => 'mahasiswa',
+            ]);
+
+            Mahasiswa::create([
+                'user_id' => $user->id,
+                'nim' => $data['nim'],
+                'nama' => $data['name'],
+                'prodi' => $data['prodi'],
+                'angkatan' => $data['angkatan'],
+            ]);
+
+            return $user;
+        });
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('mahasiswa.dashboard')
+            ->with('success', 'Akun berhasil dibuat! Selamat datang di SIMAK-NG.');
     }
 
     public function logout(Request $request)
