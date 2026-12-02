@@ -399,16 +399,14 @@
         <div class="overlay-container">
             <div class="overlay">
                 <div class="overlay-panel overlay-left">
-                    <img src="https://upload.wikimedia.org/wikipedia/id/thumb/1/10/Lambang_Universitas_Udayana.gif/300px-Lambang_Universitas_Udayana.gif"
-                         alt="Logo UNUD" style="width: 96px; height: auto;" class="mb-3 img-fluid">
+                    <img src="{{ asset('images/logo-unud.png') }}" alt="Logo UNUD" style="width: 96px; height: auto;" class="mb-3 img-fluid">
                     <h1 class="fw-bold m-0">Welcome To</h1>
                     <h3 class="fw-bold text-warning mb-2" style="letter-spacing: 1px;">SIMAK-NG</h3>
                     <p class="small text-white-50 px-3">Sudah memiliki akun akses? Silakan masuk untuk mengelola KRS dan jadwal perkuliahan Anda.</p>
                     <button type="button" class="btn-outline" id="signIn">SIGN IN</button>
                 </div>
                 <div class="overlay-panel overlay-right">
-                    <img src="https://upload.wikimedia.org/wikipedia/id/thumb/1/10/Lambang_Universitas_Udayana.gif/300px-Lambang_Universitas_Udayana.gif"
-                         alt="Logo UNUD" style="width: 96px; height: auto;" class="mb-3 img-fluid">
+                    <img src="{{ asset('images/logo-unud.png') }}" alt="Logo UNUD" style="width: 96px; height: auto;" class="mb-3 img-fluid">
                     <h1 class="fw-bold m-0">Belum Punya Akun?</h1>
                     <p class="small text-white-50 px-3 mb-4">Mulai rancang rencana perkuliahanmu! Daftarkan akun barumu untuk mengakses pengambilan kelas online.</p>
                     <button type="button" class="btn-outline" id="signUp">SIGN UP</button>
