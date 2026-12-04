@@ -2,99 +2,59 @@
 
 @section('title', 'Dashboard Admin | SIMAK-NG UNUD')
 
-@push('styles')
-<style>
-    .kpi-card {
-        background: var(--bg-surface);
-        border: 1px solid var(--border-hairline);
-        border-radius: 14px;
-        padding: 1.15rem 1.25rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 100%;
-        text-decoration: none;
-        color: var(--text-primary);
-        position: relative;
-        overflow: hidden;
-        transition: border-color 0.2s ease, transform 0.22s var(--spring), box-shadow 0.22s ease;
-    }
+@push('scripts')
+<script>
+    (function () {
+        let currentStatus = 'all';
+        const searchInput = document.getElementById('dashSearchInput');
+        const emptyResult = document.getElementById('dashEmptyResult');
+        const tableContainer = document.getElementById('tableViewContainer');
+        const gridContainer = document.getElementById('gridViewContainer');
 
-    .kpi-card:hover {
-        border-color: var(--border-strong);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
-        color: var(--text-primary);
-    }
+        function applyDashboardFilter() {
+            const q = (searchInput?.value || '').toLowerCase().trim();
+            const isGrid = !gridContainer.classList.contains('d-none');
+            const activeScope = isGrid ? gridContainer : tableContainer;
 
-    .kpi-card:active {
-        transform: scale(0.985);
-    }
+            let visibleCount = 0;
+            document.querySelectorAll('.monitor-item').forEach(el => {
+                const matchStatus = currentStatus === 'all' || el.dataset.status === currentStatus;
+                const matchSearch = !q || el.dataset.search.includes(q);
+                const show = matchStatus && matchSearch;
+                el.classList.toggle('d-none', !show);
+                if (show && activeScope.contains(el)) visibleCount++;
+            });
 
-    .kpi-label {
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
+            if (emptyResult) {
+                const hasAny = activeScope.querySelectorAll('.monitor-item').length > 0;
+                emptyResult.classList.toggle('d-none', !hasAny || visibleCount > 0);
+            }
+        }
 
-    .kpi-value {
-        font-size: 1.95rem;
-        font-weight: 700;
-        line-height: 1.15;
-        letter-spacing: -0.03em;
-    }
+        document.querySelectorAll('#statusFilterTabs .segmented-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentStatus = btn.dataset.filter;
+                applyDashboardFilter();
+            });
+        });
 
-    .kpi-icon-sm {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-hairline);
-        color: var(--text-secondary);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: color 0.2s ease, border-color 0.2s ease;
-    }
+        document.querySelectorAll('#viewModeTabs .segmented-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.view;
+                tableContainer.classList.toggle('d-none', mode !== 'table');
+                gridContainer.classList.toggle('d-none', mode !== 'grid');
+                applyDashboardFilter();
+            });
+        });
 
-    .kpi-card:hover .kpi-icon-sm {
-        color: var(--accent);
-        border-color: var(--accent-border);
-    }
+        searchInput?.addEventListener('input', applyDashboardFilter);
 
-    .row-quick-edit {
-        opacity: 0;
-        transform: translateX(4px);
-        transition: opacity 0.18s ease, transform 0.2s var(--spring);
-    }
-
-    tr:hover .row-quick-edit,
-    .grid-kelas-card:hover .row-quick-edit {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    @media (hover: none) {
-        .row-quick-edit { opacity: 1; transform: none; }
-    }
-
-    .grid-kelas-card {
-        background: var(--bg-surface);
-        border: 1px solid var(--border-hairline);
-        border-radius: 14px;
-        padding: 1.15rem;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        transition: border-color 0.2s ease, transform 0.22s var(--spring), box-shadow 0.22s ease;
-    }
-
-    .grid-kelas-card:hover {
-        border-color: var(--border-strong);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
-    }
-</style>
+        // Inisialisasi lebar progress bar dari atribut data-width
+        document.querySelectorAll('.progress-bar-dynamic').forEach(bar => {
+            bar.style.width = (bar.dataset.width || 0) + '%';
+        });
+    })();
+</script>
 @endpush
 
 @section('content')
@@ -307,7 +267,7 @@
                                 <span style="color: var(--text-muted);">{{ $persen }}%</span>
                             </div>
                             <div class="progress">
-                                <div class="progress-bar {{ $barClass }}" style="width: {{ $persen }}%"></div>
+                                <div class="progress-bar progress-bar-dynamic {{ $barClass }}" data-width="{{ $persen }}"></div>
                             </div>
                         </td>
                         <td>
@@ -390,7 +350,7 @@
                                 <span style="color: var(--text-muted);">{{ $persen }}%</span>
                             </div>
                             <div class="progress mb-3">
-                                <div class="progress-bar {{ $barClass }}" style="width: {{ $persen }}%"></div>
+                                <div class="progress-bar progress-bar-dynamic {{ $barClass }}" data-width="{{ $persen }}"></div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="font-mono-num small" style="color: var(--text-muted);">{{ $kodeMk }}</span>
