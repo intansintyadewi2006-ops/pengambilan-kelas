@@ -962,6 +962,7 @@
             $isAdmin = auth()->user()->role === 'admin';
             $homeRoute = $isAdmin ? route('admin.dashboard') : route('mahasiswa.dashboard');
             $initials = collect(explode(' ', auth()->user()->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
+            $menungguCount = \App\Models\PermohonanKelas::where('status', 'menunggu')->count();
         @endphp
 
         <a href="{{ $homeRoute }}" class="sidebar-brand">
@@ -1003,6 +1004,16 @@
                 <a href="{{ route('admin.kelas.index') }}" class="nav-item-link {{ request()->routeIs('admin.kelas.*') ? 'active' : '' }}" title="Kelas & Kuota">
                     <i class="bi bi-layers"></i>
                     <span class="sidebar-label">Kelas &amp; Kuota</span>
+                </a>
+
+                <a href="{{ route('admin.permohonan.index') }}"
+                class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('admin.permohonan.*') ? 'active' : '' }}">
+                    <span>
+                        <i class="bi bi-inbox me-2"></i> Permohonan Kelas
+                    </span>
+                    @if($menungguCount > 0)
+                        <span class="badge rounded-pill bg-warning text-dark font-mono-num">{{ $menungguCount }}</span>
+                    @endif
                 </a>
             @else
                 <a href="{{ route('mahasiswa.dashboard') }}" class="nav-item-link {{ request()->routeIs('mahasiswa.dashboard') ? 'active' : '' }}" title="Dashboard">

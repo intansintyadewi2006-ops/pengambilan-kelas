@@ -13,6 +13,8 @@ class Mahasiswa extends Model
     use HasFactory;
     protected $table = 'mahasiswa';
 
+    protected $fillable = ['user_id', 'nim', 'nama', 'prodi', 'angkatan'];
+
     public function user(): BelongsTo
     {
     return $this->belongsTo(User::class);
