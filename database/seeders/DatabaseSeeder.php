@@ -46,6 +46,7 @@ class DatabaseSeeder extends Seeder
         $mk2 = MataKuliah::create(['kode' => 'TE502', 'nama' => 'Sistem Tertanam', 'sks' => 3, 'semester' => 5]);
         $mk3 = MataKuliah::create(['kode' => 'TE503', 'nama' => 'Jaringan Komputer', 'sks' => 3, 'semester' => 5]);
         $mk4 = MataKuliah::create(['kode' => 'TE504', 'nama' => 'Kecerdasan Buatan', 'sks' => 3, 'semester' => 5]);
+        $mk5 = MataKuliah::create(['kode' => 'TE505', 'nama' => 'Sistem Kendali Digital', 'sks' => 3, 'semester' => 5]);
 
         // 3. Skenario Kelas untuk Demo (Langkah 17)
         // Skenario A: Kosong (0/30)
@@ -69,32 +70,47 @@ class DatabaseSeeder extends Seeder
             'ruang' => 'Ruang B.201', 'kuota' => 30,
         ]);
 
-        // Skenario D: Hampir Penuh (kuota 2, terisi 1 -> sisa 1) & Penuh (kuota 1, terisi 1 -> 0)
-        $kelasHampirPenuh = Kelas::create([
+        // Skenario D: Kelas A penuh (2/2) -> Kelas B kosong (0/2) jadi REKOMENDASI
+        $kelasAPenuh = Kelas::create([
             'mata_kuliah_id' => $mk4->id, 'dosen_id' => $dosen2->id, 'kode_kelas' => 'A',
             'hari' => 'Selasa', 'jam_mulai' => '08:00:00', 'jam_selesai' => '10:00:00',
             'ruang' => 'Ruang B.202', 'kuota' => 2,
         ]);
 
-        $kelasPenuh = Kelas::create([
+        Kelas::create([
             'mata_kuliah_id' => $mk4->id, 'dosen_id' => $dosen1->id, 'kode_kelas' => 'B',
             'hari' => 'Rabu', 'jam_mulai' => '13:00:00', 'jam_selesai' => '15:00:00',
-            'ruang' => 'Ruang B.203', 'kuota' => 1,
+            'ruang' => 'Ruang B.203', 'kuota' => 2,
         ]);
 
-        // Buat 1 mahasiswa dummy lain untuk mengisi slot kelasHampirPenuh dan kelasPenuh
-        $userDummy = User::create([
-            'name' => 'Arya Pratama',
-            'email' => 'arya@unud.ac.id',
-            'password' => Hash::make('password'),
-            'role' => 'mahasiswa',
-        ]);
-        $mhsDummy = Mahasiswa::create([
-            'user_id' => $userDummy->id, 'nim' => '2405541124',
-            'nama' => 'Arya Pratama', 'prodi' => 'Teknik Elektro', 'angkatan' => 2024,
+        // Skenario E: Hampir penuh (kuota 2, terisi 1 -> sisa 1), untuk uji kursi terakhir
+        $kelasHampirPenuh = Kelas::create([
+            'mata_kuliah_id' => $mk5->id, 'dosen_id' => $dosen2->id, 'kode_kelas' => 'A',
+            'hari' => 'Kamis', 'jam_mulai' => '08:00:00', 'jam_selesai' => '10:00:00',
+            'ruang' => 'Ruang B.204', 'kuota' => 2,
         ]);
 
-        Krs::create(['mahasiswa_id' => $mhsDummy->id, 'kelas_id' => $kelasHampirPenuh->id, 'status' => 'aktif']);
-        Krs::create(['mahasiswa_id' => $mhsDummy->id, 'kelas_id' => $kelasPenuh->id, 'status' => 'aktif']);
+        // Mahasiswa dummy
+        $buatMahasiswa = function (string $nama, string $email, string $nim) {
+            $user = User::create([
+                'name' => $nama, 'email' => $email,
+                'password' => Hash::make('password'), 'role' => 'mahasiswa',
+            ]);
+            return Mahasiswa::create([
+                'user_id' => $user->id, 'nim' => $nim, 'nama' => $nama,
+                'prodi' => 'Teknik Elektro', 'angkatan' => 2024,
+            ]);
+        };
+
+        $arya  = $buatMahasiswa('Arya Pratama', 'arya@unud.ac.id', '2405541124');
+        $putri = $buatMahasiswa('Putri Lestari', 'putri@unud.ac.id', '2405541125');
+        $made  = $buatMahasiswa('Made Wirawan', 'made@unud.ac.id', '2405541126'); // tidak diberi kelas, untuk uji kursi terakhir
+
+        // Kelas A Kecerdasan Buatan penuh oleh Arya + Putri
+        Krs::create(['mahasiswa_id' => $arya->id,  'kelas_id' => $kelasAPenuh->id, 'status' => 'aktif']);
+        Krs::create(['mahasiswa_id' => $putri->id, 'kelas_id' => $kelasAPenuh->id, 'status' => 'aktif']);
+
+        // Sistem Kendali Digital terisi 1 oleh Arya
+        Krs::create(['mahasiswa_id' => $arya->id, 'kelas_id' => $kelasHampirPenuh->id, 'status' => 'aktif']);
     }
 }

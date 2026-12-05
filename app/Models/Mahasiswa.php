@@ -18,9 +18,12 @@ class Mahasiswa extends Model
     return $this->belongsTo(User::class);
     }
 
-    public function kelasAktif(): BelongsToMany
+    public function kelasAktif()
     {
-    return $this->belongsToMany(Kelas::class, 'krs', 'mahasiswa_id', 'kelas_id');
+        return $this->belongsToMany(Kelas::class, 'krs', 'mahasiswa_id', 'kelas_id')
+            ->wherePivot('status', 'aktif')
+            ->withPivot(['status', 'tanggal_ambil'])
+            ->withTimestamps();
     }
 }
 

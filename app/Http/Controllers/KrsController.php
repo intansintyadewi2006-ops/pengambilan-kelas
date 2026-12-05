@@ -53,13 +53,17 @@ class KrsController extends Controller
                 }
 
                 $bentrok = $mahasiswa->kelasAktif()
+                    ->with('mataKuliah')
                     ->where('kelas.hari', $kelas->hari)
                     ->where('kelas.jam_mulai', '<', $kelas->jam_selesai)
                     ->where('kelas.jam_selesai', '>', $kelas->jam_mulai)
-                    ->exists();
+                    ->first();
 
                 if ($bentrok) {
-                    throw new Exception('Jadwal bentrok dengan kelas aktif Anda pada hari ' . $kelas->hari . '.');
+                    $namaMkBentrok = $bentrok->mataKuliah->nama ?? 'kelas lain';
+                    $jamBentrok = substr($bentrok->jam_mulai, 0, 5) . '-' . substr($bentrok->jam_selesai, 0, 5);
+
+                    throw new Exception("Jadwal bentrok dengan {$namaMkBentrok} ({$bentrok->hari} {$jamBentrok}).");
                 }
 
                 $terisi = Krs::where('kelas_id', $kelas->id)
