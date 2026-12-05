@@ -10,6 +10,8 @@ use App\Http\Controllers\KelasMahasiswaController;
 use App\Http\Controllers\KrsController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\PermohonanController as AdminPermohonanController;
+use App\Http\Controllers\PermohonanKelasController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -44,6 +46,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('dosen', DosenController::class);
         Route::resource('mahasiswa', MahasiswaController::class);
         Route::resource('kelas', KelasController::class);
+        Route::get('/permohonan', [AdminPermohonanController::class, 'index'])->name('permohonan.index');
+        Route::post('/permohonan/{permohonan}/setujui', [AdminPermohonanController::class, 'setujui'])->name('permohonan.setujui');
+        Route::post('/permohonan/{permohonan}/tolak', [AdminPermohonanController::class, 'tolak'])->name('permohonan.tolak');
     });
 
 Route::middleware(['auth', 'role:mahasiswa'])
@@ -55,4 +60,5 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::post('/kelas/{kelas}/ambil', [KrsController::class, 'store'])->name('kelas.ambil');
         Route::get('/kelas-saya', [KrsController::class, 'index'])->name('krs.index');
         Route::post('/kelas/{kelas}/batal', [KrsController::class, 'batal'])->name('kelas.batal');
+        Route::post('/kelas/{kelas}/permohonan', [PermohonanKelasController::class, 'store'])->name('permohonan.store');
     });
