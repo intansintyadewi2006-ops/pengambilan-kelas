@@ -152,11 +152,15 @@
         }
 
         body.sidebar-collapsed .sidebar-label,
+        body.sidebar-collapsed .sidebar-badge,
         body.sidebar-collapsed .sidebar-section-title,
         body.sidebar-collapsed .brand-meta,
         body.sidebar-collapsed .user-card-meta {
             opacity: 0;
             width: 0;
+            padding: 0;
+            margin: 0;
+            border: 0;
             overflow: hidden;
             pointer-events: none;
             white-space: nowrap;
@@ -165,6 +169,7 @@
         body.sidebar-collapsed .nav-item-link {
             justify-content: center;
             padding: 0.65rem 0;
+            gap: 0;
         }
 
         body.sidebar-collapsed .nav-item-link i {
@@ -962,7 +967,7 @@
             $isAdmin = auth()->user()->role === 'admin';
             $homeRoute = $isAdmin ? route('admin.dashboard') : route('mahasiswa.dashboard');
             $initials = collect(explode(' ', auth()->user()->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
-            $menungguCount = \App\Models\PermohonanKelas::where('status', 'menunggu')->count();
+            $menungguCount = $isAdmin ? \App\Models\PermohonanKelas::where('status', 'menunggu')->count() : 0;
         @endphp
 
         <a href="{{ $homeRoute }}" class="sidebar-brand">
@@ -1005,14 +1010,11 @@
                     <i class="bi bi-layers"></i>
                     <span class="sidebar-label">Kelas &amp; Kuota</span>
                 </a>
-
-                <a href="{{ route('admin.permohonan.index') }}"
-                class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('admin.permohonan.*') ? 'active' : '' }}">
-                    <span>
-                        <i class="bi bi-inbox me-2"></i> Permohonan Kelas
-                    </span>
+                <a href="{{ route('admin.permohonan.index') }}" class="nav-item-link {{ request()->routeIs('admin.permohonan.*') ? 'active' : '' }}" title="Permohonan Kelas">
+                    <i class="bi bi-inbox"></i>
+                    <span class="sidebar-label flex-grow-1">Permohonan Kelas</span>
                     @if($menungguCount > 0)
-                        <span class="badge rounded-pill bg-warning text-dark font-mono-num">{{ $menungguCount }}</span>
+                        <span class="badge rounded-pill bg-warning font-mono-num sidebar-badge" style="font-size: 0.7rem;">{{ $menungguCount }}</span>
                     @endif
                 </a>
             @else
@@ -1071,6 +1073,7 @@
                             elseif (request()->routeIs('admin.dosen.*')) $crumb = 'Dosen';
                             elseif (request()->routeIs('admin.mahasiswa.*')) $crumb = 'Mahasiswa';
                             elseif (request()->routeIs('admin.kelas.*')) $crumb = 'Kelas & Kuota';
+                            elseif (request()->routeIs('admin.permohonan.*')) $crumb = 'Permohonan Kelas';
                             elseif (request()->routeIs('mahasiswa.kelas.*')) $crumb = 'Ambil Kelas';
                             elseif (request()->routeIs('mahasiswa.krs.*')) $crumb = 'Kelas Saya';
                         @endphp
@@ -1169,30 +1172,22 @@
                 </div>
             @endif
 
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
             @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $e)
-                            <li>{{ $e }}</li>
-                        @endforeach
-                    </ul>
+                <div class="alert alert-precision is-danger alert-dismissible fade show p-3 mb-4" role="alert">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-exclamation-circle-fill fs-5 mt-1" style="color: var(--accent);"></i>
+                        <div>
+                            <div class="fw-bold small mb-1">Periksa Kembali Input Anda</div>
+                            <ul class="mb-0 ps-3 small" style="color: var(--text-secondary);">
+                                @foreach ($errors->all() as $e)
+                                    <li>{{ $e }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
-
 
             @yield('content')
         </main>
@@ -1220,6 +1215,10 @@
                 </a>
                 <a href="{{ route('admin.kelas.index') }}" class="cmd-item" data-keywords="kelas kuota jadwal progress">
                     <span><i class="bi bi-layers me-2"></i>Kelola Kelas &amp; Kuota</span>
+                    <span class="kbd-chip">Halaman</span>
+                </a>
+                <a href="{{ route('admin.permohonan.index') }}" class="cmd-item" data-keywords="permohonan kelas penuh ajuan inbox">
+                    <span><i class="bi bi-inbox me-2"></i>Permohonan Kelas</span>
                     <span class="kbd-chip">Halaman</span>
                 </a>
                 <a href="{{ route('admin.kelas.create') }}" class="cmd-item" data-keywords="tambah buka kelas baru">
