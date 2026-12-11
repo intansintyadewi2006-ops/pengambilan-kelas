@@ -192,7 +192,12 @@
                                     <span class="{{ $isPenuh ? 'text-danger fw-bold' : 'text-muted' }}">{{ $persen }}%</span>
                                 </div>
                                 <div class="progress quota-progress">
-                                    <div class="progress-bar {{ $barClass }}" role="progressbar" style="width: {{ $persen }}%" aria-valuenow="{{ $persen }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    <div class="progress-bar {{ $barClass }}"
+                                        role="progressbar"
+                                        @style(["width: {$persen}%"])
+                                        aria-valuenow="{{ $persen }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"></div>
                                 </div>
                             </td>
                             <td class="text-center">
